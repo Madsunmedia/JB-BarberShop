@@ -1,0 +1,92 @@
+# ENV_TEMPLATE.txt — JB Barbershop
+# Copy this to .env.local and fill in all values before starting
+# NEVER commit .env.local to git
+
+# ─────────────────────────────────────────
+# DATABASE
+# ─────────────────────────────────────────
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/jb_barbershop?schema=public"
+# Get from: Supabase (free) → Settings → Database → Connection String
+# OR Railway → PostgreSQL → Connect
+
+# ─────────────────────────────────────────
+# NEXTAUTH (Admin Panel Auth)
+# ─────────────────────────────────────────
+NEXTAUTH_SECRET="generate-a-random-32-char-string-here"
+NEXTAUTH_URL="http://localhost:3000"
+# Production: NEXTAUTH_URL="https://jbbarbershop.ca"
+
+ADMIN_EMAIL="ijbbarbershop@gmail.com"
+ADMIN_PASSWORD="set-a-strong-password-here"
+# This is the login credential for the /admin panel
+
+# ─────────────────────────────────────────
+# TWILIO (SMS + WhatsApp)
+# ─────────────────────────────────────────
+TWILIO_ACCOUNT_SID="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+TWILIO_AUTH_TOKEN="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+TWILIO_PHONE_NUMBER="+1XXXXXXXXXX"
+# SMS from this number. Get from twilio.com → Phone Numbers
+# For WhatsApp sandbox: use "whatsapp:+14155238886" in dev
+TWILIO_WHATSAPP_FROM="whatsapp:+14155238886"
+# Production WhatsApp sender (after Twilio approval):
+# TWILIO_WHATSAPP_FROM="whatsapp:+1XXXXXXXXXX"
+
+# ─────────────────────────────────────────
+# OWNER NOTIFICATION
+# ─────────────────────────────────────────
+OWNER_PHONE="+14039297321"
+OWNER_WHATSAPP="whatsapp:+14039297321"
+OWNER_EMAIL="ijbbarbershop@gmail.com"
+
+# ─────────────────────────────────────────
+# CALLMEBOT (FREE WhatsApp API — Dev/Fallback)
+# ─────────────────────────────────────────
+CALLMEBOT_PHONE="14039297321"
+CALLMEBOT_APIKEY="get-from-callmebot.com-by-messaging-their-bot"
+# How to get: Send "I allow callmebot to send me messages" to +34 644 34 99 77 on WhatsApp
+# They reply with your API key
+
+# ─────────────────────────────────────────
+# GOOGLE APIs
+# ─────────────────────────────────────────
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="AIzaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+GOOGLE_PLACES_API_KEY="AIzaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+# Both can be the same key. Enable: Maps JavaScript API + Places API
+# Get from: console.cloud.google.com → APIs & Services → Credentials
+
+GOOGLE_PLACE_ID="ChIJXXXXXXXXXXXXXXXXXXXXXXXX"
+# JB Barbershop Google Place ID — find at:
+# https://developers.google.com/maps/documentation/javascript/place-id
+# Search: "JB Barbershop 410 13 Street North Lethbridge"
+# OR use: https://place-id-finder.googlemaps.com
+
+GOOGLE_REVIEW_LINK="https://g.page/r/XXXXXXXXXXXXXXXX/review"
+# Get from Google Business Profile → Share Review Form
+
+# ─────────────────────────────────────────
+# EMAIL (Nodemailer via Gmail)
+# ─────────────────────────────────────────
+GMAIL_USER="ijbbarbershop@gmail.com"
+GMAIL_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx"
+# Get App Password: Google Account → Security → 2FA ON → App Passwords → Generate
+# Select: Mail + Other (custom name: JB Barbershop Website)
+
+# ─────────────────────────────────────────
+# ANALYTICS
+# ─────────────────────────────────────────
+NEXT_PUBLIC_GA4_MEASUREMENT_ID="G-XXXXXXXXXX"
+# Get from: analytics.google.com → Admin → Data Streams → Web → Measurement ID
+
+# ─────────────────────────────────────────
+# APP CONFIG
+# ─────────────────────────────────────────
+NEXT_PUBLIC_SITE_URL="https://jbbarbershop.ca"
+NEXT_PUBLIC_BUSINESS_NAME="JB Barbershop"
+NEXT_PUBLIC_BUSINESS_PHONE="+14039297321"
+NEXT_PUBLIC_BOOKING_ADVANCE_DAYS="30"
+# Max days ahead a customer can book
+NEXT_PUBLIC_APPOINTMENT_BUFFER_MINS="0"
+# Gap in minutes between appointments (0 = back to back)
+NEXT_PUBLIC_SLOT_INTERVAL_MINS="30"
+# Time slot intervals for booking calendar
