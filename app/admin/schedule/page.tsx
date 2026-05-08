@@ -4,14 +4,16 @@ import React, { useState, useEffect } from "react";
 import { Calendar as CalendarIcon, Clock, Lock, Loader2, RefreshCw, XCircle } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 
-// Generate available times based on standard business hours
+// Generate available times based on actual business hours (9 AM - 8 PM)
 const generateTimeSlots = () => {
   const slots = [];
-  for (let i = 10; i <= 18; i++) {
-    slots.push(i === 12 ? `12:00 PM` : i > 12 ? `${i - 12}:00 PM` : `${i}:00 AM`);
-    slots.push(i === 12 ? `12:30 PM` : i > 12 ? `${i - 12}:30 PM` : `${i}:30 AM`);
+  for (let i = 9; i <= 20; i++) {
+    const label12 = i === 12 ? "12" : i > 12 ? `${i - 12}` : `${i}`;
+    const ampm = i < 12 ? "AM" : "PM";
+    slots.push(`${label12}:00 ${ampm}`);
+    if (i < 20) slots.push(`${label12}:30 ${ampm}`);
   }
-  return slots.slice(0, -1);
+  return slots;
 };
 const TIME_SLOTS = generateTimeSlots();
 
@@ -66,7 +68,7 @@ export default function ScheduleManagerPage() {
     }
   };
 
-  const handeUnblock = async (id: string) => {
+  const handleUnblock = async (id: string) => {
     if(!confirm("Remove this block and open the schedule?")) return;
     try {
       // Deleting a pseudo-booking opens the slot back up
@@ -186,7 +188,7 @@ export default function ScheduleManagerPage() {
                       </p>
                     </div>
                     <button
-                      onClick={() => handeUnblock(b.id)}
+                      onClick={() => handleUnblock(b.id)}
                       className="p-1.5 text-text-muted hover:text-green-400 hover:bg-green-500/10 rounded border border-transparent hover:border-green-500/30 transition-all"
                       title="Remove Block"
                     >

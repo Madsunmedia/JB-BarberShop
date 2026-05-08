@@ -1,6 +1,7 @@
 // /api/booking/availability — returns available time slots for a given date and service duration
 import { NextResponse } from "next/server";
 import { HOURS } from "@/lib/constants";
+import { prisma } from "@/lib/prisma";
 
 // Helper: parse "9:00 AM" → { hour: 9, min: 0 }
 function parseTime(t: string): { hour: number; min: number } {
@@ -86,9 +87,38 @@ export async function GET(req: Request) {
     });
   }
 
-  // NOTE: In production with a DB, we'd query existing bookings for this date
-  // and filter out conflicting slots. Without a running DB, we return all slots.
-  // This makes the booking system functional immediately.
+  // Exclude already-booked slots by querying confirmed/blocked bookings for this date
+  try {
+    const startOfDay = new Date(dateStr + "T00:00:00.000Z");
+    const endOfDay = new Date(dateStr + "T23:59:59.999Z");
+
+    const existingBookings = await prisma.booking.findMany({
+      where: {
+        appointmentDate: { gte: startOfDay, lte: endOfDay },
+        status: { in: ["confirmed", "blocked"] },
+      },
+      select: { appointmentTime: true },
+    });
+
+    if (existingBookings.length > 0) {
+      // Build a set of occupied minute-ranges: [startMin, startMin + duration)
+      const occupiedRanges = existingBookings.map((b) => {
+        const parsed = parseTime(b.appointmentTime);
+        const startMin = parsed.hour * 60 + parsed.min;
+        return { start: startMin, end: startMin + duration };
+      });
+
+      availableSlots = availableSlots.filter((slot) => {
+        const { hour, min } = parseTime(slot);
+        const slotStart = hour * 60 + min;
+        return !occupiedRanges.some(
+          (r) => slotStart >= r.start && slotStart < r.end
+        );
+      });
+    }
+  } catch {
+    // DB unavailable — return all slots (graceful degradation)
+  }
 
   return NextResponse.json({
     date: dateStr,

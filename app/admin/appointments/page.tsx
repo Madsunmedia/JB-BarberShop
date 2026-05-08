@@ -19,6 +19,7 @@ export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const loadAppointments = async () => {
     setLoading(true);
@@ -38,6 +39,12 @@ export default function AppointmentsPage() {
   useEffect(() => {
     loadAppointments();
   }, [filterStatus]);
+
+  const filteredAppointments = appointments.filter((apt) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return apt.customerName.toLowerCase().includes(q) || apt.customerPhone.includes(q);
+  });
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     if (!confirm(`Are you sure you want to mark this appointment as ${newStatus}?`)) return;
@@ -81,9 +88,11 @@ export default function AppointmentsPage() {
         <div className="flex items-center gap-4 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-            <input 
-              type="text" 
-              placeholder="Search by name or phone..." 
+            <input
+              type="text"
+              placeholder="Search by name or phone..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-bg border border-border text-white text-sm rounded focus:border-gold focus:outline-none"
             />
           </div>
@@ -122,13 +131,13 @@ export default function AppointmentsPage() {
                   <Loader2 className="w-6 h-6 animate-spin mx-auto" />
                 </td>
               </tr>
-            ) : appointments.length === 0 ? (
+            ) : filteredAppointments.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-8 text-center text-text-muted">
                   No appointments found.
                 </td>
               </tr>
-            ) : (appointments.map((apt) => (
+            ) : (filteredAppointments.map((apt) => (
               <tr key={apt.id} className="hover:bg-bg/50 transition-colors">
                 <td className="p-4 whitespace-nowrap">
                   <div className="text-white font-medium">{new Date(apt.appointmentDate).toISOString().split('T')[0]}</div>

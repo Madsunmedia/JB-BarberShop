@@ -2,15 +2,12 @@
 // JB Barbershop — Production-ready schema for Supabase + Vercel
 
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
-  output          = "../lib/generated/prisma"
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 model Booking {
@@ -89,4 +86,10 @@ model Offer {
   isActive    Boolean   @default(false)
   expiresAt   DateTime?
   createdAt   DateTime  @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

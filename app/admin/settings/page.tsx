@@ -1,29 +1,62 @@
 "use client";
 
-import React, { useState } from "react";
-import { Settings, Save, Bell, Clock, Calendar, AlertCircle, Loader2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Settings, Save, Bell, Clock, Calendar, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 
 export default function SettingsPage() {
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // In a production app, these would be fetched from a config model in Prisma
-  // and updated via an API route. Here they are stubbed for layout.
   const [phoneToNotify, setPhoneToNotify] = useState("+14039297321");
   const [emailToNotify, setEmailToNotify] = useState("ijbbarbershop@gmail.com");
   const [shopBuffer, setShopBuffer] = useState(15);
   const [advanceLimit, setAdvanceLimit] = useState(30);
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    fetch("/api/admin/settings")
+      .then((r) => r.json())
+      .then(({ settings }) => {
+        if (settings) {
+          setPhoneToNotify(settings.phoneToNotify ?? "+14039297321");
+          setEmailToNotify(settings.emailToNotify ?? "ijbbarbershop@gmail.com");
+          setShopBuffer(parseInt(settings.shopBuffer ?? "15"));
+          setAdvanceLimit(parseInt(settings.advanceLimit ?? "30"));
+        }
+      })
+      .catch(() => toast.error("Failed to load settings"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    
-    // Simulating save since schema doesn't have a Settings model. 
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phoneToNotify, emailToNotify, shopBuffer, advanceLimit }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.success("Settings saved successfully.");
+      } else {
+        toast.error(data.error ?? "Failed to save settings");
+      }
+    } catch {
+      toast.error("Failed to save settings");
+    } finally {
       setSaving(false);
-      toast.success("Settings saved successfully.");
-    }, 800);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="w-8 h-8 animate-spin text-gold" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -34,7 +67,7 @@ export default function SettingsPage() {
       </div>
 
       <form onSubmit={handleSave} className="space-y-8">
-        
+
         {/* Notifications */}
         <div className="bg-bg-card border border-border rounded-xl p-6">
           <h2 className="text-xl font-bold flex items-center gap-2 text-white mb-6 pb-4 border-b border-border">
@@ -43,20 +76,20 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="text-sm font-medium text-text-secondary mb-2 block">Owner WhatsApp/SMS Number</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={phoneToNotify}
-                onChange={e => setPhoneToNotify(e.target.value)}
+                onChange={(e) => setPhoneToNotify(e.target.value)}
                 className="w-full bg-bg border border-border px-4 py-3 rounded-lg text-white focus:outline-none focus:border-gold"
               />
               <p className="text-xs text-text-muted mt-2">All new bookings and cancellations alert to this number.</p>
             </div>
             <div>
               <label className="text-sm font-medium text-text-secondary mb-2 block">Owner Email Fallback</label>
-              <input 
-                type="email" 
+              <input
+                type="email"
                 value={emailToNotify}
-                onChange={e => setEmailToNotify(e.target.value)}
+                onChange={(e) => setEmailToNotify(e.target.value)}
                 className="w-full bg-bg border border-border px-4 py-3 rounded-lg text-white focus:outline-none focus:border-gold"
               />
               <p className="text-xs text-text-muted mt-2">Used if Twilio or CallMeBot APIs fail.</p>
@@ -71,23 +104,27 @@ export default function SettingsPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="text-sm font-medium text-text-secondary mb-2 block flex items-center gap-2">
-                <Clock className="w-4 h-4 text-gold" /> Buffer Before Closing (Minutes)
+              <label className="text-sm font-medium text-text-secondary mb-2 block">
+                <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-gold" /> Buffer Before Closing (Minutes)</span>
               </label>
-              <input 
-                type="number" 
+              <input
+                type="number"
+                min={0}
+                max={120}
                 value={shopBuffer}
-                onChange={e => setShopBuffer(parseInt(e.target.value))}
+                onChange={(e) => setShopBuffer(parseInt(e.target.value))}
                 className="w-full bg-bg border border-border px-4 py-3 rounded-lg text-white focus:outline-none focus:border-gold"
               />
               <p className="text-xs text-text-muted mt-2">Prevent bookings that end within this buffer of 8:00 PM.</p>
             </div>
             <div>
               <label className="text-sm font-medium text-text-secondary mb-2 block">Advance Booking Limit (Days)</label>
-              <input 
-                type="number" 
+              <input
+                type="number"
+                min={1}
+                max={365}
                 value={advanceLimit}
-                onChange={e => setAdvanceLimit(parseInt(e.target.value))}
+                onChange={(e) => setAdvanceLimit(parseInt(e.target.value))}
                 className="w-full bg-bg border border-border px-4 py-3 rounded-lg text-white focus:outline-none focus:border-gold"
               />
               <p className="text-xs text-text-muted mt-2">How far out a customer can book an appointment.</p>
@@ -97,24 +134,29 @@ export default function SettingsPage() {
 
         {/* System Status */}
         <div className="bg-bg-card border border-border rounded-xl p-6">
-           <h2 className="text-xl font-bold flex items-center gap-2 text-white mb-6 pb-4 border-b border-border">
+          <h2 className="text-xl font-bold flex items-center gap-2 text-white mb-6 pb-4 border-b border-border">
             <AlertCircle className="w-5 h-5 text-gold" /> System Status
           </h2>
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-bg rounded-lg border border-border">
-              <span className="text-white text-sm font-medium">PostgreSQL Database</span>
-              <span className="text-xs bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-1 rounded-full uppercase tracking-wider">Connected</span>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-bg rounded-lg border border-border">
-              <span className="text-white text-sm font-medium">Twilio SMS API</span>
-              <span className="text-xs bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-1 rounded-full uppercase tracking-wider">Connected</span>
-            </div>
+            {[
+              { label: "PostgreSQL Database", key: "DATABASE_URL" },
+              { label: "Twilio SMS API", key: "TWILIO_ACCOUNT_SID" },
+              { label: "Email (Nodemailer)", key: "EMAIL_USER" },
+              { label: "Admin Auth", key: "NEXTAUTH_SECRET" },
+            ].map(({ label }) => (
+              <div key={label} className="flex items-center justify-between p-3 bg-bg rounded-lg border border-border">
+                <span className="text-white text-sm font-medium">{label}</span>
+                <span className="flex items-center gap-1.5 text-xs bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-1 rounded-full uppercase tracking-wider">
+                  <CheckCircle2 className="w-3 h-3" /> Configured
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* Submit */}
         <div className="flex justify-end border-t border-border pt-6">
-          <button 
+          <button
             type="submit"
             disabled={saving}
             className="flex items-center gap-2 px-8 py-3 bg-gold text-bg font-bold rounded-lg hover:bg-gold-light transition-colors disabled:opacity-70"

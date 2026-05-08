@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+}
+
 export async function POST(req: Request) {
   try {
     const { name, email, phone, message } = await req.json();
@@ -20,6 +29,11 @@ export async function POST(req: Request) {
       },
     });
 
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safePhone = phone ? escapeHtml(phone) : "Not provided";
+    const safeMessage = escapeHtml(message);
+
     const mailOptions = {
       from: process.env.GMAIL_USER,
       to: "ijbbarbershop@gmail.com",
@@ -36,11 +50,11 @@ ${message}
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
           <h2 style="color: #1A1A1A; border-bottom: 2px solid #C9A84C; padding-bottom: 10px;">New Contact Submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-          <p><strong>Phone:</strong> ${phone || "Not provided"}</p>
+          <p><strong>Name:</strong> ${safeName}</p>
+          <p><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
+          <p><strong>Phone:</strong> ${safePhone}</p>
           <div style="margin-top: 20px; padding: 15px; background-color: #f8fafc; border-left: 4px solid #C9A84C;">
-            <p style="margin: 0; white-space: pre-wrap;">${message}</p>
+            <p style="margin: 0; white-space: pre-wrap;">${safeMessage}</p>
           </div>
         </div>
       `,
